@@ -22,19 +22,6 @@ export default function RoundScoringScreen() {
     const scoringOrientation = Array.isArray(params.scoringOrientation)
         ? params.scoringOrientation[0]
         : params.scoringOrientation;
-
-    // useEffect(() => {
-    //     const orientationLock =
-    //         scoringOrientation === 'portrait'
-    //             ? ScreenOrientation.OrientationLock.PORTRAIT_UP
-    //             : ScreenOrientation.OrientationLock.LANDSCAPE;
-
-    //     void ScreenOrientation.lockAsync(orientationLock);
-
-    //     return () => {
-    //         void ScreenOrientation.unlockAsync();
-    //     };
-    // }, [scoringOrientation]);
     
     const round = params.roundNumber;
     const fighter1 = params.fighter1 || 'Fighter 1';
