@@ -534,6 +534,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         marginBottom: 8,
         paddingHorizontal: 24,
+        paddingTop: 16,
         textAlign: 'center',
     },
     genderIcon: {

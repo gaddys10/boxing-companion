@@ -55,6 +55,7 @@ const SPECIAL_THANKS: {
   spotify?: { artist: string; url: string };
 }[] = [
   { name: 'My father, for introducing me to boxing' },
+  { name: 'My cousin, Derrick van Linton II, for introducing to software. RIP 1981-2026' },
   { name: 'Carmine Martinez' },
   { name: 'Michael Delarosa and his beautiful family' },
   {
@@ -179,6 +180,7 @@ export default function HomeScreen() {
       - Math.max(insets.right, 8)
       + androidLandscapeHeaderWidth * 0.0025
     : undefined;
+  const landscapeActionRight = androidLandscapeRightOffset ?? '1.25%';
   const landscapeLayoutHeight = isAndroidLandscape
     ? Math.max(0, height - insets.bottom - 16)
     : contentHeight;
@@ -511,7 +513,7 @@ export default function HomeScreen() {
                 {
                   top: landscapeSearchTop,
                   height: isAndroidLandscape ? androidLandscapeSearchBoxHeight : searchBoxHeight,
-                  right: androidLandscapeRightOffset,
+                  right: landscapeActionRight,
                 },
               ]}
             >
@@ -527,10 +529,8 @@ export default function HomeScreen() {
             <Pressable
               style={[
                 styles.landscapeButton,
-                isAndroidLandscape && {
-                  top: 0,
-                  right: androidLandscapeRightOffset,
-                },
+                { right: landscapeActionRight },
+                isAndroidLandscape && { top: 0 },
               ]}
               onPress={handleStartFight}
             >
@@ -683,8 +683,14 @@ export default function HomeScreen() {
           style={styles.limitModalOverlay}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <StableCenteredModalFrame key={isScrollableSettingsPage ? `${settingsModalPage}-${contentWidth}-${contentHeight}` : settingsModalPage}>
-            <View style={[isLandscape ? styles.landscapeLimitModalCard : styles.limitModalCard, isScrollableSettingsPage && { maxHeight: Math.max(0, contentHeight - 48) }]}>
+          <StableCenteredModalFrame key={`${settingsModalPage}-${contentWidth}-${contentHeight}`}>
+            <View
+              style={[
+                isLandscape ? styles.landscapeLimitModalCard : styles.limitModalCard,
+                isLandscape && styles.landscapeSettingsCardOffset,
+                isScrollableSettingsPage && { maxHeight: Math.max(0, contentHeight - 48) },
+              ]}
+            >
               {settingsModalPage === 'menu' ? (
                 <>
                   <View style={[styles.settingsModalHeaderRow, !isLandscape && { marginBottom: 20 }]}>
@@ -697,13 +703,27 @@ export default function HomeScreen() {
                         setSettingsModalPage('menu');
                       }}
                     />
-                    <Text style={[styles.limitModalTitle, styles.settingsModalHeaderTitle]}>Settings</Text>
+                    <Text
+                      style={[
+                        styles.limitModalTitle,
+                        styles.settingsModalHeaderTitle,
+                        isLandscape && { transform: [{ translateY: -8 }] },
+                      ]}
+                    >
+                      Settings
+                    </Text>
                   </View>
-                  <View style={[styles.settingsModalActions, isLandscape && styles.landscapeSettingsModalActions]}>
+                  <View
+                    style={[
+                      styles.settingsModalActions,
+                      isLandscape && styles.landscapeSettingsModalActions,
+                      isLandscape && { transform: [{ translateY: -8 }] },
+                    ]}
+                  >
                     <View style={[styles.settingsModalColumns, isLandscape && styles.landscapeSettingsColumns]}>
                     <View style={[styles.settingsModalActions, isLandscape && styles.landscapeSettingsColumn]}>
                     <Pressable
-                      style={[styles.limitModalButton, styles.limitPremiumButton, isPremium && styles.premiumActiveButton]}
+                      style={[styles.limitModalButton, styles.limitPremiumButton, isLandscape && styles.landscapeSettingsButton, isPremium && styles.premiumActiveButton]}
                       onPress={isPremium ? undefined : handlePurchasePremium}
                       disabled={isPremium}
                     >
@@ -727,38 +747,38 @@ export default function HomeScreen() {
                     </View>
                     <View style={[styles.settingsModalActions, isLandscape && styles.landscapeSettingsColumn]}>
                     <Pressable
-                      style={[styles.limitModalButton, styles.settingsOptionButton]}
+                      style={[styles.limitModalButton, styles.settingsOptionButton, isLandscape && styles.landscapeSettingsButton]}
                       onPress={handleRestorePurchase}
                     >
                       <Ionicons name="refresh-outline" size={19} color="#fff" style={styles.settingsButtonIcon} />
                       <Text style={styles.settingsOptionButtonText}>Restore Purchase</Text>
                     </Pressable>
-                    {__DEV__ && (
+                    {/* {__DEV__ && (
                       <Pressable
                         accessibilityRole="button"
-                        style={[styles.limitModalButton, styles.settingsOptionButton]}
+                        style={[styles.limitModalButton, styles.settingsOptionButton, isLandscape && styles.landscapeSettingsButton]}
                         onPress={removePremiumForTesting}
                       >
                         <Ionicons name="flask-outline" size={19} color="#fff" style={styles.settingsButtonIcon} />
                         <Text style={styles.settingsOptionButtonText}>Remove Premium (Test)</Text>
                       </Pressable>
-                    )}
+                    )} */}
                     <Pressable
-                      style={[styles.limitModalButton, styles.settingsOptionButton]}
+                      style={[styles.limitModalButton, styles.settingsOptionButton, isLandscape && styles.landscapeSettingsButton]}
                       onPress={() => setSettingsModalPage('feedback')}
                     >
                       <Ionicons name="chatbox-ellipses-outline" size={19} color="#fff" style={styles.settingsButtonIcon} />
                       <Text style={styles.settingsOptionButtonText}>Send Feedback</Text>
                     </Pressable>
                     <Pressable
-                      style={[styles.limitModalButton, styles.settingsOptionButton]}
+                      style={[styles.limitModalButton, styles.settingsOptionButton, isLandscape && styles.landscapeSettingsButton]}
                       onPress={handleAbout}
                     >
                       <Ionicons name="information-circle-outline" size={19} color="#fff" style={styles.settingsButtonIcon} />
                       <Text style={styles.settingsOptionButtonText}>About</Text>
                     </Pressable>
                     <Pressable
-                      style={[styles.limitModalButton, styles.settingsOptionButton]}
+                      style={[styles.limitModalButton, styles.settingsOptionButton, isLandscape && styles.landscapeSettingsButton]}
                       onPress={handleSpecialThanks}
                     >
                       <Ionicons name="heart-outline" size={19} color="#fff" style={styles.settingsButtonIcon} />
@@ -767,16 +787,19 @@ export default function HomeScreen() {
                     </View>
                     </View>
                     <Pressable
-                      style={[styles.limitModalButton, styles.settingsCloseButton, isLandscape && styles.landscapeSettingsCloseButton]}
+                      style={[styles.limitModalButton, styles.settingsCloseButton, isLandscape && styles.landscapeSettingsButton, isLandscape && styles.landscapeSettingsCloseButton]}
                       onPress={() => setSettingsModalVisible(false)}
                     >
-                      <Ionicons name="close" size={19} color="#fff" />
+                      <Ionicons name="close" size={21} color="#fff" />
                       <Text style={styles.limitPrimaryButtonText}>Close</Text>
                     </Pressable>
                   </View>
                   {settingsModalVisible && adsReady && !isPremium &&  (
                     <CollapsibleBannerAd
-                      containerStyle={styles.settingsAdPositioner}
+                      containerStyle={[
+                        styles.settingsAdPositioner,
+                        isLandscape && { marginTop: 14, transform: [{ translateY: -8 }] },
+                      ]}
                       failureMessage="Settings banner ad failed:"
                     />
                   )}
@@ -1201,13 +1224,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     elevation: 6,
     maxWidth: 680,
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 12,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    marginTop: '0.75%',
     shadowOpacity: 0.25,
     shadowRadius: 8,
     width: '100%',
+  },
+  landscapeSettingsCardOffset: {
+    transform: [{ translateY: -12 }],
   },
   limitModalTitle: {
     color: '#333A3F',
@@ -1320,6 +1347,9 @@ const styles = StyleSheet.create({
   landscapeSettingsCloseButton: {
     alignSelf: 'center',
     marginTop: 10,
+  },
+  landscapeSettingsButton: {
+    minHeight: 36,
   },
   settingsSubpageActionButton: {
     alignSelf: 'center',

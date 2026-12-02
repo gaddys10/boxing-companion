@@ -1,6 +1,6 @@
 import { BUTTON_SHADOW } from '../../constants/button-shadow';
 import React, { useState } from 'react';
-import { View, Text, Pressable, StyleSheet, Modal, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Modal, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -448,6 +448,7 @@ export default function LandscapeRoundRow({
                     <View
                         style={[
                             styles.scoringModal,
+                            quickScoringVisible && { maxHeight: Math.max(0, contentHeight - 32) },
                             orientationChoiceVisible && scoringMethodModalHeight !== null && { height: scoringMethodModalHeight },
                         ]}
                         onLayout={({ nativeEvent }) => {
@@ -569,7 +570,7 @@ export default function LandscapeRoundRow({
                                         style={[styles.modalButton, styles.cancelButton, styles.scoringMethodAction]}
                                         onPress={closeScoringModal}
                                     >
-                                        <Ionicons name="close" size={18} color="#fff" />
+                                        <Ionicons name="close" size={21} color="#fff" />
                                         <Text style={styles.cancelButtonText}>Cancel</Text>
                                     </Pressable>
                                     <Pressable
@@ -593,65 +594,70 @@ export default function LandscapeRoundRow({
                             </>
                         ) : (
                             <>
-                                <View style={styles.quickFieldsRow}>
-                                    <View style={styles.quickCornerNameRow}>
-                                        <Text numberOfLines={2} style={[styles.quickCornerName, styles.quickLeftName]}>{fighter1}</Text>
-                                        <Text numberOfLines={2} style={[styles.quickCornerName, styles.quickRightName]}>{fighter2}</Text>
-                                    </View>
-                                    <View key={"Round Score"} style={styles.quickField}>
-                                        <Text style={styles.quickEventLabel}>Round Score</Text>
-                                        <View style={styles.quickCornerRow}>
-                                            <View style={styles.stepper}>
-                                                <Pressable style={styles.stepperButton} onPress={() => setQuickLeftScore(Math.max(0, quickLeftScore - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
-                                                <Text style={[styles.stepperValue, styles.quickLeftName]}>{quickLeftScore}</Text>
-                                                <Pressable style={styles.stepperButton} onPress={() => setQuickLeftScore(Math.min(10, quickLeftScore + 1))}><Text style={styles.stepperButtonText}>+</Text></Pressable>
-                                            </View>
-                                            <View style={styles.stepper}>
-                                                <Pressable style={styles.stepperButton} onPress={() => setQuickRightScore(Math.max(0, quickRightScore - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
-                                                <Text style={[styles.stepperValue, styles.quickRightName]}>{quickRightScore}</Text>
-                                                <Pressable style={styles.stepperButton} onPress={() => setQuickRightScore(Math.min(10, quickRightScore + 1))}><Text style={styles.stepperButtonText}>+</Text></Pressable>
-                                            </View>
+                                <ScrollView
+                                    style={[styles.quickContentScroll, { maxHeight: Math.max(0, contentHeight - 120) }]}
+                                    showsVerticalScrollIndicator={false}
+                                >
+                                    <View style={styles.quickFieldsRow}>
+                                        <View style={styles.quickCornerNameRow}>
+                                            <Text numberOfLines={2} style={[styles.quickCornerName, styles.quickLeftName]}>{fighter1}</Text>
+                                            <Text numberOfLines={2} style={[styles.quickCornerName, styles.quickRightName]}>{fighter2}</Text>
                                         </View>
-                                    </View>
-                                    {[
-                                        // { label: 'Round score', left: quickLeftScore, right: quickRightScore, setLeft: setQuickLeftScore, setRight: setQuickRightScore, max: 10 },
-                                        { label: 'Knockdowns', left: quickLeftKds, right: quickRightKds, setLeft: setQuickLeftKds, setRight: setQuickRightKds },
-                                        { label: 'Point deductions', left: quickLeftPen, right: quickRightPen, setLeft: setQuickLeftPen, setRight: setQuickRightPen },
-                                    ].map((field) => (
-                                        <View key={field.label} style={styles.quickField}>
-                                            <Text style={styles.quickEventLabel}>{field.label}</Text>
+                                        <View key={"Round Score"} style={styles.quickField}>
+                                            <Text style={styles.quickEventLabel}>Round Score</Text>
                                             <View style={styles.quickCornerRow}>
                                                 <View style={styles.stepper}>
-                                                    <Pressable style={styles.stepperButton} onPress={() => field.setLeft(Math.max(0, field.left - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
-                                                    <Text style={[styles.stepperValue, field.label === 'Round score' && styles.quickLeftName]}>{field.left}</Text>
-                                                    <Pressable style={styles.stepperButton} onPress={() => field.setLeft(field.left + 1)}><Text style={styles.stepperButtonText}>+</Text></Pressable>
+                                                    <Pressable style={styles.stepperButton} onPress={() => setQuickLeftScore(Math.max(0, quickLeftScore - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
+                                                    <Text style={[styles.stepperValue, styles.quickLeftName]}>{quickLeftScore}</Text>
+                                                    <Pressable style={styles.stepperButton} onPress={() => setQuickLeftScore(Math.min(10, quickLeftScore + 1))}><Text style={styles.stepperButtonText}>+</Text></Pressable>
                                                 </View>
                                                 <View style={styles.stepper}>
-                                                    <Pressable style={styles.stepperButton} onPress={() => field.setRight(Math.max(0, field.right - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
-                                                    <Text style={[styles.stepperValue, field.label === 'Round score' && styles.quickRightName]}>{field.right}</Text>
-                                                    <Pressable style={styles.stepperButton} onPress={() => field.setRight(field.right + 1)}><Text style={styles.stepperButtonText}>+</Text></Pressable>
+                                                    <Pressable style={styles.stepperButton} onPress={() => setQuickRightScore(Math.max(0, quickRightScore - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
+                                                    <Text style={[styles.stepperValue, styles.quickRightName]}>{quickRightScore}</Text>
+                                                    <Pressable style={styles.stepperButton} onPress={() => setQuickRightScore(Math.min(10, quickRightScore + 1))}><Text style={styles.stepperButtonText}>+</Text></Pressable>
                                                 </View>
                                             </View>
                                         </View>
-                                    ))}
-                                </View>
-                                <View style={styles.quickModalActions}>
-                                    <Pressable
-                                        style={[styles.modalButton, styles.backButton]}
-                                        onPress={() => setQuickScoringVisible(false)}
-                                    >
-                                        <Text style={styles.backButtonText}>Back</Text>
-                                    </Pressable>
-                                    <Pressable style={[styles.modalButton, styles.saveButton]} onPress={saveQuickScore}>
-                                        <Text style={styles.saveButtonText}>Save Round</Text>
-                                    </Pressable>
-                                </View>
-                                {scoringModalVisible && quickScoringVisible && !isPremium && (
-                                    <CollapsibleBannerAd
-                                        containerStyle={styles.quickScoringAdPositioner}
-                                        failureMessage="Landscape quick scoring banner failed:"
-                                    />
-                                )}
+                                        {[
+                                            // { label: 'Round score', left: quickLeftScore, right: quickRightScore, setLeft: setQuickLeftScore, setRight: setQuickRightScore, max: 10 },
+                                            { label: 'Knockdowns', left: quickLeftKds, right: quickRightKds, setLeft: setQuickLeftKds, setRight: setQuickRightKds },
+                                            { label: 'Point deductions', left: quickLeftPen, right: quickRightPen, setLeft: setQuickLeftPen, setRight: setQuickRightPen },
+                                        ].map((field) => (
+                                            <View key={field.label} style={styles.quickField}>
+                                                <Text style={styles.quickEventLabel}>{field.label}</Text>
+                                                <View style={styles.quickCornerRow}>
+                                                    <View style={styles.stepper}>
+                                                        <Pressable style={styles.stepperButton} onPress={() => field.setLeft(Math.max(0, field.left - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
+                                                        <Text style={[styles.stepperValue, field.label === 'Round score' && styles.quickLeftName]}>{field.left}</Text>
+                                                        <Pressable style={styles.stepperButton} onPress={() => field.setLeft(field.left + 1)}><Text style={styles.stepperButtonText}>+</Text></Pressable>
+                                                    </View>
+                                                    <View style={styles.stepper}>
+                                                        <Pressable style={styles.stepperButton} onPress={() => field.setRight(Math.max(0, field.right - 1))}><Text style={styles.stepperButtonText}>−</Text></Pressable>
+                                                        <Text style={[styles.stepperValue, field.label === 'Round score' && styles.quickRightName]}>{field.right}</Text>
+                                                        <Pressable style={styles.stepperButton} onPress={() => field.setRight(field.right + 1)}><Text style={styles.stepperButtonText}>+</Text></Pressable>
+                                                    </View>
+                                                </View>
+                                            </View>
+                                        ))}
+                                    </View>
+                                    <View style={styles.quickModalActions}>
+                                        <Pressable
+                                            style={[styles.modalButton, styles.backButton]}
+                                            onPress={() => setQuickScoringVisible(false)}
+                                        >
+                                            <Text style={styles.backButtonText}>Back</Text>
+                                        </Pressable>
+                                        <Pressable style={[styles.modalButton, styles.saveButton]} onPress={saveQuickScore}>
+                                            <Text style={styles.saveButtonText}>Save Round</Text>
+                                        </Pressable>
+                                    </View>
+                                    {scoringModalVisible && quickScoringVisible && !isPremium && (
+                                        <CollapsibleBannerAd
+                                            containerStyle={styles.quickScoringAdPositioner}
+                                            failureMessage="Landscape quick scoring banner failed:"
+                                        />
+                                    )}
+                                </ScrollView>
                             </>
                         )}
                     </View>
@@ -1151,6 +1157,7 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         marginBottom: '2.5%',
         paddingHorizontal: 24,
+        paddingTop: 16,
         textAlign: 'center',
     },
     redPlusMinus: {
@@ -1216,16 +1223,19 @@ const styles = StyleSheet.create({
         textAlignVertical: 'center',
     },
     quickCornerNameRow: {
-        gap: 35,
+        gap: 16,
         justifyContent: 'flex-start',
         paddingTop: 22,
         width: 110,
     },
+    quickContentScroll: {
+        flexShrink: 1,
+    },
     quickCornerRow: {
         flexDirection: 'column',
         justifyContent: 'space-between',
-        gap: 35,
-        marginBottom: '10%'
+        gap: 16,
+        marginBottom: 0,
     },
     quickEventLabel: {
         color: '#333A3F',
@@ -1240,7 +1250,7 @@ const styles = StyleSheet.create({
     quickFieldsRow: {
         flexDirection: 'row',
         gap: 14,
-        marginTop: 16,
+        marginTop: 8,
     },
     quickLeftName: {
         color: '#D32F2F',

@@ -526,7 +526,7 @@ export default function RoundRow({
                                 <View style={[styles.scoringModalFooter, styles.scoringMethodFooter]}>
                                 <View style={[styles.modalActions, styles.scoringMethodActions]}>
                                     <Pressable style={[styles.modalButton, styles.cancelButton, styles.scoringFooterButton]} onPress={closeScoringModal}>
-                                        <Ionicons name="close" size={18} color="#fff" />
+                                        <Ionicons name="close" size={21} color="#fff" />
                                         <Text style={[styles.cancelButtonText, styles.markStoppageButtonText]}>Cancel</Text>
                                     </Pressable>
                                     <Pressable

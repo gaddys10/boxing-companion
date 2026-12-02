@@ -529,7 +529,7 @@ export default function MatchNotesScreen() {
                                         accessibilityRole="button"
                                         accessibilityLabel={`Remove ${descriptor}`}
                                     >
-                                        <Ionicons name="close" size={15} color={BLUE} />
+                                        <Ionicons name="close" size={21} color={BLUE} />
                                     </Pressable>
                                 </View>
                             ))}

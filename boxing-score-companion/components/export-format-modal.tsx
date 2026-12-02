@@ -89,7 +89,7 @@ export default function ExportFormatModal({ action, onClose, onSelect }: Props) 
               style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
               accessibilityRole="button"
             >
-              <Ionicons name="close" size={18} color="#fff" />
+              <Ionicons name="close" size={21} color="#fff" />
               <Text style={styles.cancelText}>Cancel</Text>
             </Pressable>
             {action !== null && !isPremium && (

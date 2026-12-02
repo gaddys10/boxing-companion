@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
         height: '100%',
         minHeight: LANDSCAPE_CARD_MIN_HEIGHT,
         overflow: 'visible',
-        paddingBottom: 8,
     },
     card: {
         ...BUTTON_SHADOW,
