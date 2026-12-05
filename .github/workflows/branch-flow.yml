@@ -1,0 +1,34 @@
+name: Branch Flow
+
+on:
+  pull_request_target:
+    branches: [dev, release, main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  validate:
+    name: Validate Branch Flow
+    runs-on: ubuntu-latest
+    env:
+      SOURCE: ${{ github.head_ref }}
+      TARGET: ${{ github.base_ref }}
+      SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      TARGET_REPO: ${{ github.repository }}
+    steps:
+      - name: Validate merge direction
+        shell: bash
+        run: |
+          case "$TARGET" in
+            dev)
+              [[ "$SOURCE" != "main" && "$SOURCE" != "release" && "$SOURCE" != "dev" ]]
+              ;;
+            release)
+              [[ "$SOURCE" == "dev" && "$SOURCE_REPO" == "$TARGET_REPO" ]]
+              ;;
+            main)
+              [[ "$SOURCE" == "release" && "$SOURCE_REPO" == "$TARGET_REPO" ]]
+              ;;
+            *) exit 1 ;;
+          esac
